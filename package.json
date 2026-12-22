@@ -1,0 +1,14 @@
+{
+  "name": "uno-st7920-games",
+  "private": true,
+  "description": "Сборка игр для Uno R3 и локальный симулятор ST7920",
+  "scripts": {
+    "build": "node tools/build.cjs",
+    "test": "node --test test/*.test.cjs",
+    "sim": "esbuild sim/main.js --bundle --minify --outfile=sim/runtime.js --legal-comments=inline && node tools/pack.cjs"
+  },
+  "devDependencies": {
+    "avr8js": "0.21.1",
+    "esbuild": "0.25.12"
+  }
+}

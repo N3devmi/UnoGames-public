@@ -1,0 +1,14 @@
+.tools/
+node_modules/
+
+# Keep the editable source for the printable guides.
+/tmp/*
+!/tmp/pdfs/
+/tmp/pdfs/*
+!/tmp/pdfs/print.py
+
+.env
+.env.*
+!.env.example
+*.pem
+*.key

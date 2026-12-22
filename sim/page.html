@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Игры для Uno · Симулятор</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <div class="brand">
+        <svg viewBox="0 0 15 14" role="img" aria-label="Динозавр">
+          <path fill="currentColor" fill-rule="evenodd" d="M7 0H14V1H15V6H10V7H14V8H9V9H11V11H10V10H8V12H7V13H8V14H6V12H5V11H4V13H5V14H3V11H2V10H1V9H0V5H1V7H2V8H4V7H5V6H6V1H7ZM9 2V3H10V2Z"/>
+        </svg>
+        <h1>Игры для Uno</h1>
+      </div>
+      <div class="toolbar">
+        <button id="guide" title="Как добавить игру" aria-label="Как добавить игру">
+          <svg viewBox="0 0 24 24"><path d="M3 19V5a2 2 0 0 1 2-2h15v14H5a2 2 0 0 0 0 4h15M17 17v4M8 7h7"/></svg>
+          <span>Как добавить игру</span>
+        </button>
+        <input hidden type="file" id="file" accept=".hex">
+        <button id="open" class="outline">
+          <svg viewBox="0 0 24 24"><path d="M10 5H4a2 2 0 0 0-2 2v12h17l3-10H6L3 19M10 5l2 3h7"/></svg>
+          Открыть HEX
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="topline">
+      <nav id="games" aria-label="Выбор прошивки"></nav>
+      <div class="toolbar">
+        <button id="pause" aria-label="Приостановить симулятор" title="Приостановить симулятор">
+          <svg viewBox="0 0 24 24"><path id="pauseIcon" d="M8 5v14M16 5v14" stroke-width="3"/></svg>
+          <span id="pauseLabel">Пауза</span>
+        </button>
+        <button id="reset" aria-label="Перезапустить прошивку" title="Перезапустить прошивку">
+          <svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>
+          <span>Сброс</span>
+        </button>
+      </div>
+    </div>
+    <p id="error" role="alert" hidden></p>
+    <div class="bench">
+      <section class="device" aria-label="Виртуальная игровая приставка с четырьмя кнопками">
+        <div class="plate"><i class="screw"></i><span id="state">Запуск</span><span class="model">ST7920 &nbsp; 128 × 64</span><i class="screw"></i></div>
+        <div class="bezel">
+          <div class="glass">
+            <div class="pixels">
+              <canvas width="768" height="384" aria-label="Игровой экран, 128 на 64 пикселя"></canvas>
+              <button id="pairAction" aria-label="Начать раунд" hidden></button>
+            </div>
+          </div>
+        </div>
+        <div class="keys" id="keys"></div>
+        <div class="base"><i class="screw"></i><span class="vents"></span><i class="screw"></i></div>
+      </section>
+      <aside>
+        <h2 id="heading"></h2>
+        <p id="description"></p>
+        <div id="bindings" aria-label="Управление с клавиатуры"></div>
+        <section class="metrics" aria-label="Память Arduino Uno R3">
+          <div class="meta"><h3>Память Uno R3</h3><span id="sketch"></span></div>
+          <label>Flash <span id="flash"></span></label>
+          <progress id="flashBar" max="32256"></progress>
+          <label>SRAM <span id="ram"></span></label>
+          <progress id="ramBar" max="2048"></progress>
+        </section>
+      </aside>
+    </div>
+    <p id="warning" role="alert" hidden></p>
+    <footer><span>Arduino Uno R3 · ATmega328P · 16 МГц</span><span>Кнопки D4–D7 · Экран SPI, CS на D10</span></footer>
+  </main>
+  <dialog aria-labelledby="guideTitle">
+    <form method="dialog"><button class="close" aria-label="Закрыть">×</button></form>
+    <h2 id="guideTitle">Как добавить игру</h2>
+    <ol>
+      <li>Откройте терминал в папке <code>UnoGames</code>. Создайте копию шаблона с новым именем.
+        <pre>node tools/new.cjs Puzzle</pre></li>
+      <li>Откройте <code>games/Puzzle/Puzzle.ino</code> в редакторе. В <code>updateGame</code> задайте правила, в <code>drawGame</code> нарисуйте кадр.</li>
+      <li>Запустите <code>Build.cmd</code> и обновите <code>simulator.html</code> из папки проекта. Игра появится в списке. Для сборки одной игры есть отдельная команда.
+        <pre>node tools/build.cjs Puzzle</pre></li>
+    </ol>
+    <p>Если прошивка уже собрана, нажмите «Открыть HEX» и выберите файл <code>.ino.hex</code> без загрузчика. Подойдёт Uno R3 с ST7920 по аппаратному SPI.</p>
+    <p>Симулятор не записывает данные на плату. Инструкция по загрузке есть в <code>README.md</code>.</p>
+  </dialog>
+  <noscript>Для симулятора нужен JavaScript.</noscript>
+  <script src="firmware.js"></script>
+  <script src="runtime.js"></script>
+</body>
+</html>

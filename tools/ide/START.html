@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arcade · Прошивка консоли в Arduino IDE</title>
+<style>
+*{box-sizing:border-box}
+:root{color:#152840;background:#f2f5f8;font:16px/1.5 "Segoe UI",Arial,sans-serif}
+body,h1,h2,p{margin:0}
+main{width:min(980px,92%);margin:0 auto;padding:32px 0}
+header,.row,.keys,.controls,.panel{display:flex;align-items:center}
+header,.row,.controls{justify-content:space-between;gap:12px}
+header{margin-bottom:20px}
+h1{font-size:clamp(25px,3vw,34px);line-height:1.15;letter-spacing:-.9px}
+h2{font-size:20px;line-height:1.3}
+.subtitle{margin-top:5px;color:#425870}
+code{font:600 .94em Consolas,monospace;color:#1f4680}
+section{background:white;border:1px solid #d5dee7;border-radius:16px;padding:24px;margin-top:16px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.steps h2{color:#174a8b;font-size:18px;margin-bottom:8px}
+.steps p, .hint{font-size:15px;color:#35495f}
+.steps b{font-weight:650;color:#152840}
+button,select{font:600 15px "Segoe UI",Arial,sans-serif;border:1px solid #bbc9d7;border-radius:8px;color:#204470;background:#fff;cursor:pointer;padding:9px 14px}
+button:focus-visible,select:focus-visible{outline:3px solid #048570;outline-offset:3px}
+button:hover,select:hover{background:#e8f0fd}
+button.primary{color:white;background:#194e9b;border-color:#194e9b}
+button.primary:hover{background:#0b397b}
+button:disabled{opacity:.52;cursor:default}
+.layout{display:grid;grid-template-columns:1.13fr 1fr;gap:32px;align-items:center;margin:15px 0 18px}
+.device{container-type:inline-size}
+.panel{padding:7cqw 4cqw;background:linear-gradient(130deg,#364774,#202d51);border-radius:5cqw;box-shadow:inset 0 -1.5cqw #111d39,inset 0 .45cqw #6e80a8;justify-content:space-between}
+.screen{width:50cqw;background:#c5da92;color:#1f391f;border:1.8cqw solid #101a2d;border-radius:2cqw;box-shadow:inset 0 1cqw 1.8cqw #3f622745;height:27cqw;display:grid;align-content:center;gap:2.4cqw;text-align:center;font:700 3.8cqw/1.2 Consolas,monospace}
+.screen span{font:700 4.2cqw/1 "Segoe UI",sans-serif;word-spacing:2cqw}
+.keys{gap:2cqw}
+.right{flex-direction:column}
+.keys b{width:11cqw;height:11cqw;display:grid;place-items:center;border-radius:50%;font:bold 4.5cqw/1 Arial;color:#332707;background:#ffda4b;box-shadow:inset 0 -.8cqw #cf8b11,0 0 0 .9cqw #121c30}
+.keys b:not(.ok){font:700 6cqw/1 "Segoe UI Symbol",sans-serif}
+.keys .green{color:#0d352b;background:#68dfa1;box-shadow:inset 0 -.8cqw #228c60,0 0 0 .9cqw #121c30}
+.device p{text-align:center;margin-top:10px;font-size:14px;color:#53657a}
+label{display:grid;grid-template-columns:25px 1fr 85px 76px;align-items:center;gap:9px;padding:5px 0}
+label+label{border-top:1px solid #e6ecf1}
+label b{color:#164d8c}
+label code{font-size:14px}
+select{padding:7px 8px;width:100%}
+.controls{padding-top:15px;border-top:1px solid #d9e3ed}
+.controls p{max-width:620px}
+.controls button{flex-shrink:0}
+#code{font:15px/1.55 Consolas,monospace;color:#1e3557;background:#f2f5f8;border:1px solid #d9e3ed;border-radius:8px;width:100%;margin-top:14px;padding:10px;resize:none}
+#tip{font-size:14px;color:#12654f;font-weight:600;margin-top:4px}
+#tip.error{color:#a32d20}
+#tip:empty{display:none}
+.bottom{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+.bottom h2{font-size:18px;margin-bottom:7px}
+footer{padding:15px 5px 0;color:#526377;font-size:14px}
+@media(max-width:870px){.steps{grid-template-columns:1fr;gap:16px}.layout{grid-template-columns:1fr;gap:14px}.device{width:min(100%,480px);margin:auto}.controls{align-items:flex-start;flex-direction:column}.bottom{grid-template-columns:1fr;gap:20px}}
+@media(max-width:540px){main{padding-top:20px}section{padding:16px}.subtitle{font-size:14px}header{align-items:flex-start;flex-wrap:wrap}.print{display:none}label{font-size:14px;grid-template-columns:23px 1fr 70px 61px;gap:4px}label code{font-size:12px}select{font-size:14px;padding:7px 3px}}
+@page{size:A4;margin:13mm}
+@media print{*{print-color-adjust:exact}body,:root{background:white;font-size:10pt}main{width:100%;padding:0}section{padding:12px;margin-top:12px}.steps,.layout,.bottom{grid-template-columns:repeat(2,1fr);gap:15px}.steps{grid-template-columns:repeat(3,1fr)}h1{font-size:21pt}h2,.steps h2,.bottom h2{font-size:12pt}.steps p,.hint,.device p,footer{font-size:10pt}.controls,button,#tip,#code{display:none}.layout{margin-bottom:0}label{font-size:10pt;grid-template-columns:23px 1fr 75px 48px;gap:4px}label code{font-size:9pt}select{appearance:none;padding:4px;font-size:10pt}.device{break-inside:avoid}header{margin-bottom:10px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><h1>Как прошить консоль Arcade</h1>
+<p class="subtitle">Arduino Uno R3 · Arduino IDE 2 · Четыре игры и тест кнопок</p></div>
+<button class="print" type="button" onclick="window.print()">Печать</button>
+</header>
+<section class="steps" aria-label="Загрузка прошивки">
+<div><h2>1. Откройте скетч</h2>
+<p>Распакуйте весь архив. В Arduino IDE откройте <code>Arcade/Arcade.ino</code>. Библиотеки уже в папке <code>src</code>. Для всех консолей с кнопками на D4–D7 подойдёт один скетч.</p></div>
+<div><h2>2. Загрузите на Uno</h2>
+<p>Подключите консоль по USB. Выберите <b>Arduino Uno</b> и её порт <b>COM</b>. Нажмите <b>→ Загрузить</b>. Дождитесь сообщения об успешной загрузке.</p></div>
+<div><h2>3. Включите настройку</h2>
+<p>Откройте <b>Настройки → Настройка кнопок</b>. Если разводка неизвестна, зажмите <b>любые две кнопки</b> и включите консоль заново или нажмите RESET на Uno. Отпустите обе по подсказке.</p></div>
+</section>
+<section>
+<h2>Нажмите и отпустите по очереди ←, →, ОК и ↓</h2>
+<p>На дисплее закрашена нужная кнопка. После четвёртого шага нажмите <b>ОК</b> для сохранения, <b>↓</b> для повтора или <b>←</b> для отмены. Дождитесь надписи «Сохранено». Для выхода без записи на любом шаге удерживайте две кнопки вместе одну секунду.</p>
+<div class="layout">
+<div class="device">
+<div class="panel" role="img" aria-label="Вид спереди. Крайняя слева — стрелка влево, рядом с экраном — вправо. Справа сверху ОК, под ней стрелка вниз.">
+<div class="keys"><b>←</b><b class="green">→</b></div>
+<div class="screen">НАСТРОЙКА КНОПОК<span>← → ОК ↓</span></div>
+<div class="keys right"><b class="green ok">ОК</b><b>↓</b></div>
+</div>
+<p>Смотрите на положение кнопок. Цвета могут отличаться.</p>
+</div>
+<div id="pins">
+<p class="hint"><b>Номера для ручной настройки в IDE</b></p>
+<label><b>←</b><span>Влево</span><code>PAD_LEFT</code><select aria-label="Влево"></select></label>
+<label><b>→</b><span>Вправо</span><code>PAD_RIGHT</code><select aria-label="Вправо"></select></label>
+<label><b>ОК</b><span>Выбор</span><code>PAD_UP</code><select aria-label="ОК, подтверждение"></select></label>
+<label><b>↓</b><span>Вниз</span><code>PAD_DOWN</code><select aria-label="Вниз"></select></label>
+</div>
+</div>
+<div class="controls">
+<p class="hint">Если задаёте номера вручную, выберите их в списках, замените первые четыре строки <code>#define</code> во вкладке <code>ControllerPins.h</code>, сохраните файл и загрузите скетч. Страница показывает исходные номера из комплекта.</p>
+<button class="primary" type="button" id="copy">Скопировать 4 строки</button>
+</div>
+<p id="tip" role="status"></p>
+<textarea id="code" rows="4" readonly hidden aria-label="Готовые строки для ControllerPins.h"></textarea>
+</section>
+<section class="bottom">
+<div><h2>Как проверить управление</h2>
+<p class="hint">Включите консоль без зажатых кнопок. Откройте <b>Настройки → Тест кнопок</b>. В меню <b>←</b> выбирает предыдущий пункт, <b>→</b> и <b>↓</b> — следующий, <b>ОК</b> подтверждает. Нажмите и отпустите каждую кнопку. Результат <b>4 / 4</b> означает, что все четыре работают.</p>
+<p class="hint">Чтобы инвертировать экран, выберите <b>Настройки → Тёмная тема</b> и нажмите <b>ОК</b>. Повторное нажатие вернёт светлую тему. Приставка запомнит выбор.</p></div>
+<div><h2>Как обновить следующую консоль</h2>
+<p class="hint">Выберите порт, который появился при подключении. Загрузите тот же скетч. Каждая Uno помнит свою раскладку после выключения. Если изменить номера в <code>ControllerPins.h</code>, при загрузке будут действовать новые значения.</p></div>
+</section>
+<footer>Если платы Arduino Uno нет в списке, установите <b>Arduino AVR Boards</b> через менеджер плат. Время и штрафы двух новогодних игр задаются в <code>NewYearConfig.h</code>.</footer>
+</main>
+<script>
+const rows = Array.from(document.querySelectorAll('#pins label'));
+const initial = __ARCADE_PINS__;
+const copy = document.getElementById('copy');
+const tip = document.getElementById('tip');
+const code = document.getElementById('code');
+function update() {
+  const values = rows.map(row => row.querySelector('select').value);
+  copy.disabled = new Set(values).size !== values.length;
+  tip.classList.toggle('error',copy.disabled);
+  tip.textContent = copy.disabled ? 'Две кнопки получили один номер. Укажите четыре разных номера.' : '';
+  code.hidden = true;
+  code.value = rows.map((row,i) => {
+    const field = row.querySelector('code').textContent;
+    const symbol = row.querySelector('b').textContent;
+    const label = row.querySelector('span').textContent;
+    return '#define ' + field.padEnd(10) + values[i] + '  // ' + symbol + '   ' + label;
+  }).join('\n');
+}
+rows.forEach((row,i) => {
+  const select = row.querySelector('select');
+  for (const n of [4,5,6,7]) select.add(new Option('D'+n,n));
+  select.value = initial[i];
+  select.addEventListener('change',update);
+});
+update();
+copy.addEventListener('click',async () => {
+  code.hidden = false;
+  try {
+    await navigator.clipboard.writeText(code.value);
+    tip.textContent = 'Скопировано. Вставьте строки в ControllerPins.h, сохраните и загрузите скетч.';
+  } catch {
+    code.focus();
+    code.select();
+    tip.textContent = 'Нажмите Ctrl+C и вставьте выделенный текст в ControllerPins.h.';
+  }
+});
+</script>
+</body>
+</html>
